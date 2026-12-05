@@ -40,6 +40,7 @@ Animals: ANY real animal is fine, not only the ones in the lesson (企鹅, 狐�
 Age: 你几岁？ and 你多大？ both ask age; any age answer is fine (十三岁 / 我十三 / 13).
 Thank-you replies: if Dino says 谢谢 (e.g. 谢谢你跟我聊天！), the natural reply is 不客气 / 不用客气 / 没事 / 也谢谢你, alone or with 再见 / 下次见 → true. A goodbye without thanks-reply (just 再见 / 拜拜) is also ok=true, but use "feedback" to remind them they can answer 谢谢 with 不客气. Answering 谢谢 with 没关系 (that means "it's OK" after an apology): ok=true, and gently explain in feedback that 不客气 fits better.
 Food and drink: any real food, dish or drink is fine, including Malaysian or Western dishes and English food names (nasi lemak, 叻沙, pizza).
+School subjects: any subject is fine, in Chinese or English (数学, 汉语课, PE, ICT, Maths, Science), alone or inside a Chinese sentence (我最喜欢PE课). Times may be digits (8点, 7:30).
 Jobs: any real job is fine, in Chinese or English (工程师, 在银行工作, 自己做生意, YouTuber), and so are 不工作 / 在家 / 退休了 / 还是学生.
 Nationality: any nationality or mixed family is fine, in Chinese or English (马来西亚人, 混血儿, Malaysian).
 Festivals and celebrations: any festival from any culture is fine (春节, 开斋节 Hari Raya, 屠妖节 Deepavali, 圣诞节, 生日), and so are personal ways of celebrating, presents and activities. "我不过圣诞节" is a valid answer.
