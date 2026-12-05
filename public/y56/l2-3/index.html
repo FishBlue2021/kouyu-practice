@@ -230,7 +230,7 @@ button,input{touch-action:manipulation}
     <p>“Every little sentence is a big step forward.”</p>
     <cite>— Ms Fong</cite>
   </blockquote>
-  <div class="ver"><a href="../" style="color:#C9D5EA;font-weight:800">← All Year 5/6 missions</a><br>Year 5/6 · Lessons 2–3 · Version 8</div>
+  <div class="ver"><a href="../" style="color:#C9D5EA;font-weight:800">← All Year 5/6 missions</a><br>Year 5/6 · Lessons 2–3 · Version 9</div>
 </div>
 
 <script>
@@ -291,6 +291,7 @@ Lesson 3 Animals: 动物园 动物 宠物 养 常 去 画 喜欢 觉得 会 问�
 Earlier basics are fine: 你好 我 你 他 她 是 不 吗 很 也 和 什么 谁 这 那 个 岁 叫 名字 谢谢 再见.`;
 const STAGES=['Planet Hello','Planet Family','Planet Looks','Planet Animals','Planet Goodbye'];
 const PRAISE=['Fantastic!','Awesome!','Well said!','You’re a star!','Super speaking!','Brilliant!','Great job!','Excellent!'];
+const STUCK=['Let’s work it out together!','No worries, you can do it!','Have a go, Dino will help!'];
 const CHEER=['Nice try!','Almost there!','Good effort!','Keep going!'];
 
 const $=id=>document.getElementById(id);
@@ -453,7 +454,18 @@ async function answer(text,alts=[]){
     return;
   }
   /* not OK: 1st miss → Dino asks again; 2nd → English meaning (+ pronunciation tip); 3rd → example */
-  S.tries++; mood('sad'); lock(false);
+  S.tries++; lock(false);
+  if(r.stuck && S.tries<3){
+    mood();
+    panel('fb','no',`<span class="big">${esc(rnd(STUCK))}</span><span>“I don’t know” doesn’t count. Dino will help you answer.</span>`);
+    panel('help','help',`<span class="lab">HOW TO ANSWER</span><span class="big">${esc(q.q.en)}</span><span>${esc(r.feedback||'')}</span>`);
+    status('Use the tip, then have a go. Any real answer is fine!');
+    await wait(600); if(run!==S.run) return;
+    await speak(q.q.zh);
+    if(run===S.run && !L.r) status('Tap the microphone and have a go.');
+    return;
+  }
+  mood('sad');
   let html=`<span class="big">${esc(rnd(CHEER))}</span><span>${esc(r.feedback||'That doesn’t quite answer Dino’s question.')}</span>`;
   if(r.pron) html+=`<span class="tip">🔈 ${esc(r.pron)}</span>`;
   panel('fb','no',html);
@@ -482,12 +494,22 @@ function finish(){
 }
 
 /* ---------- checking answers ---------- */
+const STUCK_RE=/不知道|不晓得|不清楚|不记得|没想好|不会说|don[’'‘`]?t\s*know|do\s*not\s*know|\bdonn?o\b|dunno|no\s*idea|no\s*clue|not\s*sure|\bidk\b/i;
+function starter(q){
+  if(typeof STARTERS!=='undefined'&&STARTERS[q.q.zh]) return STARTERS[q.q.zh];
+  return '';
+}
 function localJudge(q,text){
+  if(STUCK_RE.test(text)){
+    const st=starter(q);
+    return {ok:false, stuck:true, better:'', pron:'', reply:null,
+      feedback:`Dino is asking: “${q.q.en}” Say something true about you in Chinese.`+(st?` You could start with: ${st}`:' Tap Hint if you want to hear an example.')};
+  }
   const last=S.i===S.qs.length-1, any=q.k==='*';
   const zh=any ? /\S/.test(text) : /[\u4e00-\u9fff0-9]/.test(text);
   const bare=/^(你好|您好|再见|拜拜|谢谢|hello|hi|hey|bye|thanks?|thank you)[！!。.？?]*$/i.test(text.trim());   // a greeting alone doesn't answer a middle question
   const midQ=q.stage>0&&q.stage<4;
-  const fits=!(midQ&&bare) && (any || !q.k || new RegExp(q.k).test(text) || /不知道/.test(text));
+  const fits=!(midQ&&bare) && (any || !q.k || new RegExp(q.k).test(text));
   const ok=zh&&fits;
   return {ok, better:'', pron:'',
     feedback: ok ? '' : !zh ? 'Please answer in Chinese.' : 'That doesn’t answer Dino’s question.',
@@ -503,7 +525,7 @@ async function judge(q,text,alts){
   if(res.status===401) throw 'code';
   if(res.ok){
     const r=await res.json().catch(()=>null);
-    if(r&&typeof r.ok==='boolean'){ badge(true); return {ok:r.ok, feedback:r.feedback, better:r.better, pron:r.pron,
+    if(r&&typeof r.ok==='boolean'){ badge(true); return {ok:r.ok, stuck:!!r.stuck, feedback:r.feedback, better:r.better, pron:r.pron,
       reply: r.ok&&r.reply ? W(r.reply,r.reply_py||'',r.reply_en||'') : null}; }
     return fallback(q,text,'the AI answer could not be read');
   }
